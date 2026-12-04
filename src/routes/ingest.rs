@@ -407,15 +407,20 @@ mod tests {
     fn test_validate_rejects_exposure_with_blank_identifier() {
         // Given exposures whose identifier is empty, whitespace or null
         let ts = now_ms();
+        let identifiers = [r#""""#, r#""  ""#, "null"];
 
-        for identifier in [r#""""#, r#""  ""#, "null"] {
-            let json = format!(
-                r#"{{"events":[{{"event":"$flag_exposure","feature_name":"dark_mode","identifier":{identifier},"timestamp":{ts}}}]}}"#,
-            );
+        // When
+        let accepted: Vec<_> = identifiers
+            .into_iter()
+            .filter(|identifier| {
+                accepts(&format!(
+                    r#"{{"events":[{{"event":"$flag_exposure","feature_name":"dark_mode","identifier":{identifier},"timestamp":{ts}}}]}}"#,
+                ))
+            })
+            .collect();
 
-            // When / Then
-            assert!(rejects(&json), "identifier {identifier} was accepted");
-        }
+        // Then
+        assert!(accepted.is_empty(), "accepted identifiers: {accepted:?}");
     }
 
     #[test]
@@ -424,8 +429,11 @@ mod tests {
         let ts = now_ms();
         let json = format!(r#"{{"events":[{{"event":"purchase","timestamp":{ts}}}]}}"#);
 
-        // When / Then
-        assert!(accepts(&json));
+        // When
+        let accepted = accepts(&json);
+
+        // Then
+        assert!(accepted);
     }
 
     #[test]
