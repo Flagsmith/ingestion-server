@@ -118,6 +118,18 @@ fn validate_event(event: &Event, now: i64) -> Result<(), String> {
             "feature_name is required for {FLAG_EXPOSURE_EVENT} events"
         ));
     }
+    // Without an identifier an exposure cannot be tied to a user, and every
+    // such exposure would be stored under the same blank identifier.
+    if event.event == FLAG_EXPOSURE_EVENT
+        && event
+            .identifier
+            .as_deref()
+            .is_none_or(|identifier| identifier.trim().is_empty())
+    {
+        return Err(format!(
+            "identifier is required for {FLAG_EXPOSURE_EVENT} events"
+        ));
+    }
     if let Some(name) = &event.feature_name {
         if name.chars().count() > MAX_FEATURE_NAME_CHARS {
             return Err(format!(
@@ -368,8 +380,52 @@ mod tests {
     fn test_validate_accepts_exposure_with_feature_name() {
         let ts = now_ms();
         assert!(accepts(&format!(
-            r#"{{"events":[{{"event":"$flag_exposure","feature_name":"dark_mode","value":"control","timestamp":{ts}}}]}}"#,
+            r#"{{"events":[{{"event":"$flag_exposure","feature_name":"dark_mode","identifier":"user_1","value":"control","timestamp":{ts}}}]}}"#,
         )));
+    }
+
+    #[test]
+    fn test_validate_rejects_exposure_without_identifier() {
+        // Given an exposure that names no identifier
+        let ts = now_ms();
+        let json = format!(
+            r#"{{"events":[{{"event":"$flag_exposure","feature_name":"dark_mode","timestamp":{ts}}}]}}"#,
+        );
+
+        // When
+        let (accepted, rejected) = partition(&json);
+
+        // Then
+        assert_eq!(accepted, 0);
+        assert_eq!(
+            rejected[0].error,
+            "events[0].identifier is required for $flag_exposure events"
+        );
+    }
+
+    #[test]
+    fn test_validate_rejects_exposure_with_blank_identifier() {
+        // Given exposures whose identifier is empty, whitespace or null
+        let ts = now_ms();
+
+        for identifier in [r#""""#, r#""  ""#, "null"] {
+            let json = format!(
+                r#"{{"events":[{{"event":"$flag_exposure","feature_name":"dark_mode","identifier":{identifier},"timestamp":{ts}}}]}}"#,
+            );
+
+            // When / Then
+            assert!(rejects(&json), "identifier {identifier} was accepted");
+        }
+    }
+
+    #[test]
+    fn test_validate_accepts_custom_event_without_identifier() {
+        // Given a custom event that names no identifier
+        let ts = now_ms();
+        let json = format!(r#"{{"events":[{{"event":"purchase","timestamp":{ts}}}]}}"#);
+
+        // When / Then
+        assert!(accepts(&json));
     }
 
     #[test]
@@ -478,7 +534,7 @@ mod tests {
             r#"{{"events":[
                 {{"event":"purchase","value":42,"timestamp":{ts}}},
                 {{"event":"purchase","timestamp":1}},
-                {{"event":"$flag_exposure","feature_name":"dark_mode","timestamp":{ts}}}
+                {{"event":"$flag_exposure","feature_name":"dark_mode","identifier":"user_1","timestamp":{ts}}}
             ]}}"#,
         ));
         assert_eq!(accepted, 2);
@@ -626,7 +682,7 @@ mod tests {
                 r#"{{"events":[
                     {{"event":"purchase","value":42,"timestamp":{ts}}},
                     {{"event":"purchase","timestamp":1}},
-                    {{"event":"$flag_exposure","feature_name":"dark_mode","timestamp":{ts}}}
+                    {{"event":"$flag_exposure","feature_name":"dark_mode","identifier":"user_1","timestamp":{ts}}}
                 ]}}"#,
             )))
             .await
