@@ -1,6 +1,6 @@
 [package]
 name = "flagsmith-analytics"
-version = "0.0.1"
+version = "0.6.1"
 edition = "2021"
 description = "High-volume analytics ingestion server for Flagsmith SDK events"
 license = "MIT"
