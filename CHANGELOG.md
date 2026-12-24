@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/Flagsmith/ingestion-server/compare/v0.6.1...v0.6.2) (2026-12-24)
+
+
+### Dependency Updates
+
+* **Security:** Update rustls-webpki to clear a high advisory ([#21](https://github.com/Flagsmith/ingestion-server/issues/21)) ([80c555d](https://github.com/Flagsmith/ingestion-server/commit/80c555dfc073928fe356f43a1785039b8fd57daf))
+
 ## [0.6.1](https://github.com/Flagsmith/ingestion-server/compare/v0.6.0...v0.6.1) (2026-12-16)
 
 
