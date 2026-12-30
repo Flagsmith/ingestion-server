@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.2](https://github.com/Flagsmith/ingestion-server/compare/v0.6.1...v0.6.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* Switch runtime image to Wolfi to clear util-linux CVEs ([#23](https://github.com/Flagsmith/ingestion-server/issues/23)) ([c55b942](https://github.com/Flagsmith/ingestion-server/commit/c55b9427f5fe9e665abafe93004bd5edcc4439b3))
+
+
+### Dependency Updates
+
+* **Security:** Update rustls-webpki to clear a high advisory ([#21](https://github.com/Flagsmith/ingestion-server/issues/21)) ([80c555d](https://github.com/Flagsmith/ingestion-server/commit/80c555dfc073928fe356f43a1785039b8fd57daf))
+
 ## [0.6.1](https://github.com/Flagsmith/ingestion-server/compare/v0.6.0...v0.6.1) (2026-12-16)
 
 
