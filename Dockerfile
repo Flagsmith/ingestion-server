@@ -21,20 +21,17 @@ COPY src ./src
 RUN touch src/main.rs && cargo build --release --bin flagsmith-analytics
 
 # Runtime stage
-FROM debian:trixie-slim
+FROM cgr.dev/chainguard/wolfi-base:latest
 
 WORKDIR /app
 
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache ca-certificates-bundle libgcc zlib
 
 COPY --from=builder /app/target/release/flagsmith-analytics /usr/local/bin/flagsmith-analytics
 
 ENV LISTEN_ADDR=0.0.0.0:8080
 EXPOSE 8080
 
-RUN useradd --system --uid 10001 --no-create-home app
 USER 10001:10001
 
 ENTRYPOINT ["/usr/local/bin/flagsmith-analytics"]
